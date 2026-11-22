@@ -127,7 +127,7 @@ separate test suite. Maintained code lives under `src/local_elections_uttarakhan
 
 ## Citation
 
-Gaurav Sood. *Uttarakhand Local Election Results*. Include the repository URL and commit used. [CITATION.cff](CITATION.cff) provides machine-readable metadata. Contact: [contact@gsood.com](mailto:contact@gsood.com).
+Gaurav Sood. *Uttarakhand Local Election Results*. Include the repository URL and commit used. [CITATION.cff](CITATION.cff) provides machine-readable metadata.
 
 ## License
 

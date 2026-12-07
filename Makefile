@@ -13,6 +13,7 @@ data:
 # research derivatives: pradhan seat links and name-based winner sex
 links:
 	$(PY) -m local_elections_uttarakhand.linkage.gp_links
+	$(PY) -m local_elections_uttarakhand.linkage.haridwar
 
 infer:
 	$(PY) -m local_elections_uttarakhand.infer.winner_sex

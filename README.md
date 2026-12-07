@@ -74,7 +74,7 @@ The urban data include 43 rows containing Cyrillic characters where the source t
 
 The original scripts caught table-parsing errors and continued, then dropped exact duplicate rows before writing CSVs. Failures were not retained in a structured manifest, so missing contests cannot be enumerated from these files alone. The stored urban script also contains early loop exits and does not reproduce the entire committed multi-year collection as written. Coverage should therefore be assessed from the source records and independent election totals, rather than inferred from the scraper's year list.
 
-There are no saved HTML responses or complete acquisition receipts in this repository. Exact capture times and per-record retrieval histories are unavailable. These files do not supply a validated cross-year seat panel, stable administrative codes, or a complete roster of unopposed winners.
+There are no saved HTML responses or complete acquisition receipts in this repository. Exact capture times and per-record retrieval histories are unavailable. The source files omit stable administrative codes and a complete roster of unopposed winners. The [GP crosswalks](data/release/linkage/README.md) link observations by name within district and block, including 270 Haridwar GP head offices across 2010 and 2015.
 
 ## How collected
 

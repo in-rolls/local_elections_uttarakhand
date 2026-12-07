@@ -1,0 +1,28 @@
+{
+  "rule": "Identical trimmed district, block and full GP names. See README.md for the ambiguous Roorkee entry.",
+  "inputs": {
+    "data/release/panchayat_candidates_haridwar.parquet": "021a01622f41072c704b48ce14ecbb0cdc34689403248148e3867af784926b4f",
+    "data/raw/state_biodiversity_board/local_bodies_2019.pdf": "4d43951adda5824a6a8e4e7bb8fa63010e36be82cb552e86289678de05176701"
+  },
+  "code_sha256": "912a3142f1ef44a6a269adc3876a82842fddaebba4e95ade4da6a90a7ba417b6",
+  "file": {
+    "path": "gp_2010_2015.parquet",
+    "rows": 270,
+    "sha256": "ed93405800c37eca38063ab75e7945e77fd0e6851575db3e1e751c99a317ca79"
+  },
+  "validation": {
+    "gps_2010": 314,
+    "gps_2015": 308,
+    "linked_by_block": {
+      "खानपुर": 21,
+      "नारसन": 50,
+      "बहादराबाद": 63,
+      "भगवानपुर": 45,
+      "रूड़की": 47,
+      "लक्सर": 44
+    },
+    "linked_pairs_sharing_candidate": 32,
+    "other_same_block_pairs": 12810,
+    "other_same_block_pairs_sharing_candidate": 641
+  }
+}

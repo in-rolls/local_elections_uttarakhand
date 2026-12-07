@@ -43,3 +43,11 @@ these checks.
 ```sh
 uv run python -m local_elections_uttarakhand.linkage.gp_links
 ```
+
+## Haridwar, 2010 to 2015
+
+The district polled on a separate schedule. Of 314 GP head contests in the 2010 returns and 308 in the 2015 returns, 271 share their entire printed GP, block and district names after trimming outer whitespace. Each key has one reported winner and reservation and no repeated candidate serial. The [crosswalk](gp_2010_2015.parquet) retains 270 of these pairs. Numbers, suffixes, word order and spelling must all agree. Winner sex and reservation histories play no role in choosing the pairs.
+
+One exact name is ambiguous. Roorkee's 2010 returns contain टोडा कल्याणपुर. The 2015 returns list both टोडा कल्याणपुर and टोडा कल्याणपुर अह0. Page 54 of the Uttarakhand Biodiversity Board's [March 2019 GP directory](../../raw/state_biodiversity_board/local_bodies_2019.pdf) separately lists Toda Kalyanpur Mustakam and TondaKalyanpur Ah. The old result does not identify which extent it covered, so neither successor receives a link. The district's other links establish agreement on the office name and location. Historical boundary schedules would be needed to establish whether every linked GP retained its full territory.
+
+As an independent diagnostic, 32 of 270 linked pairs (11.9%) share a printed candidate name across elections. Among all 12,810 other pairings of linked places within the same block, 641 (5.0%) also share a candidate. The [manifest](gp_2010_2015.manifest.json) records the six block totals and input and output hashes. Rebuild this pair with `uv run python -m local_elections_uttarakhand.linkage.haridwar`.

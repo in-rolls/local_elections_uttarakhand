@@ -200,7 +200,6 @@ def build_pair(source, a, b):
     right = gb.loc[found["right"], [*KEY, "base", "candidate_names"]].reset_index(
         drop=True
     )
-    shared = shared_candidate(left["candidate_names"], right["candidate_names"])
     # random pairs within the same block, as the benchmark for that agreement
     rng = np.random.default_rng(1)
     shuffled = right.groupby(right["district"] + right["block"])[
@@ -215,12 +214,15 @@ def build_pair(source, a, b):
         ],
         axis=1,
     ).rename(columns={f"base_{a}": f"name_folded_{a}", f"base_{b}": f"name_folded_{b}"})
-    table["shared_candidate_name"] = shared
+    table["shared_candidate_name"] = shared_candidate(
+        left["candidate_names"], right["candidate_names"]
+    )
     table = table.sort_values([f"district_{a}", f"block_{a}", f"gram_panchayat_{a}"])
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"gp_{a}_{b}.parquet"
     table.to_parquet(path, index=False)
     identical = (table[f"name_folded_{a}"] == table[f"name_folded_{b}"]).to_numpy()
+    shared = table["shared_candidate_name"].to_numpy()
     exact = identical.mean()
     checks = {
         f"gps_{a}": len(ga),

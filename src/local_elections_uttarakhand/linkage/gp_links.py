@@ -39,6 +39,10 @@ OFFICE = "प्रधान (ग्राम पंचायत)"
 PAIRS = [(2008, 2014), (2014, 2019)]
 KEY = ["district", "block", "gram_panchayat"]
 SCRIPT = "hindi_hindi"
+EXCEPTIONS = DATA / "manual" / "gp_exceptions.csv"
+# No second fact can stop a doubtful name here, so the cutoff is above gp_match's 0.5.
+# With half the GPs hidden, 0.65 halved the share of wrong links.
+NAME_SHARE = 0.65
 
 # 2014 prints त० and धारी-१ where the other years print त0 and धारी-1.
 DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -141,31 +145,52 @@ def seats(source, year):
     return g.reset_index(drop=True)
 
 
-def link(left, right):
+def link(left, right, elections):
     """Linked rows, rows to review, and the share of wrong links with half hidden."""
     sides = [
         {
-            str(i): name
-            for i, n in g["gram_panchayat"].items()
+            key: name
+            for key, n in zip(seat_keys(g), g["gram_panchayat"], strict=True)
             if (name := read(n)).words
         }
         for g in (left, right)
     ]
     pairs = gp_match.candidates(
         *(
-            {k: {group} for k, group in zip(g.index.map(str), g["group"], strict=True)}
+            {k: {group} for k, group in zip(seat_keys(g), g["group"], strict=True)}
             for g in (left, right)
         )
     )
     pairs = [(a, b) for a, b in pairs if a in sides[0] and b in sides[1]]
-    found, review = gp_match.link(pairs, *sides, SCRIPT)
-    scored = gp_match.score_pairs(pairs, *sides, SCRIPT)
-    as_rows = {"left": "int64", "right": "int64"}
-    return (
-        found.to_pandas().astype(as_rows),
-        review.to_pandas().astype(as_rows),
-        gp_match.hold_out(scored),
+    same, different = gp_match.read_exceptions(
+        EXCEPTIONS,
+        elections,
+        *(
+            dict(zip(seat_keys(g), g["gram_panchayat"], strict=True))
+            for g in (left, right)
+        ),
     )
+    found, review = gp_match.link(
+        pairs,
+        *sides,
+        SCRIPT,
+        name_share=NAME_SHARE,
+        same=same,
+        different=different,
+    )
+    scored = gp_match.score_pairs(pairs, *sides, SCRIPT)
+
+    def as_rows(table):
+        rows = table.to_pandas()
+        for side, g in (("left", left), ("right", right)):
+            rows[side] = rows[side].map(dict(zip(seat_keys(g), g.index, strict=True)))
+        return rows.astype({"left": "int64", "right": "int64"})
+
+    return as_rows(found), as_rows(review), gp_match.hold_out(scored, NAME_SHARE)
+
+
+def seat_keys(seats):
+    return ["|".join(k) for k in seats[KEY].itertuples(index=False)]
 
 
 def shared_candidate(a, b):
@@ -178,7 +203,7 @@ def sha(path):
 
 def build_pair(source, a, b):
     ga, gb = seats(source, a), seats(source, b)
-    found, review, half_hidden = link(ga, gb)
+    found, review, half_hidden = link(ga, gb, f"{a}_{b}")
     left = ga.loc[found["left"], [*KEY, "base", "candidate_names"]].reset_index(
         drop=True
     )
@@ -257,9 +282,9 @@ def build():
         "matcher": {
             "preclink": version("preclink"),
             "gp_match": version("gp-match"),
-            "name_share": gp_match.NAME_SHARE,
+            "name_share": NAME_SHARE,
         },
-        "inputs": {str(SOURCE): sha(SOURCE)},
+        "inputs": {str(p): sha(p) for p in (SOURCE, EXCEPTIONS)},
         "code_sha256": sha(__file__),
         "pairs": {label: entry for label, (entry, _) in built.items()},
     }

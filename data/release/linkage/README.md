@@ -16,11 +16,14 @@ All 89 block names agree across 2008, 2014 and 2019, so pairs are formed only
 inside the same district and block.
 [gp_match](https://github.com/in-rolls/gp_match) decides which names match: each GP
 must be the other's best candidate by a clear margin, and `name_share` must be at
-least 0.5. 2014's list serials ("103-अजोलीमल्ली") are removed. Names that state
+least 0.65. 2014's list serials ("103-अजोलीमल्ली") are removed. Names that state
 different positions (मल्ला/म0/म० upper, बिचला middle, तल्ला/त0/त० lower), twin villages
 (खुर्द, कलां) or part numbers (नं0-2) never link. If only one name states such a word,
 the pair is left for review, because no second fact can settle it. Pairs left for
-review are in `data/checks/gp_links_to_review.csv`.
+review are in `data/checks/gp_links_to_review.csv`. Claude read and accepted 163 pairs,
+93 for 2008→2014 and 70 for 2014→2019. They are in
+[gp_exceptions.csv](../../manual/gp_exceptions.csv) with a reason each, and have
+`link_basis = "reviewed"`.
 
 A name printed twice in one block, or printed once with two reservations, is
 two GPs that the file cannot tell apart. Neither is linked.
@@ -35,8 +38,8 @@ folded GP names agree.
 
 | Pair | GPs (earlier / later) | Linked | Fuzzy links | Shared candidate, identical names | Shared candidate, fuzzy names | Shared candidate, random pairs | Wrong, half hidden |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2008→2014 | 6,354 / 6,607 | 5,328 | 820 | 8.1% | 7.9% | 3.5% | 2.0% |
-| 2014→2019 | 6,607 / 5,840 | 4,977 | 604 | 5.0% | 5.3% | 1.9% | 1.7% |
+| 2008→2014 | 6,354 / 6,607 | 5,319 | 811 | 8.1% | 7.9% | 3.4% | 0.8% |
+| 2014→2019 | 6,607 / 5,840 | 4,975 | 602 | 5.0% | 5.3% | 1.9% | 0.8% |
 
 Both groups exceed the shuffled benchmark in each period. Similar recurrence rates
 alone cannot establish equal match accuracy. The last column hides half the GPs on each

@@ -35,8 +35,8 @@ folded GP names agree.
 
 | Pair | GPs (earlier / later) | Linked | Fuzzy links | Shared candidate, identical names | Shared candidate, fuzzy names | Shared candidate, random pairs | Wrong, half hidden |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2008→2014 | 6,354 / 6,607 | 5,330 | 820 | 8.1% | 7.9% | 3.5% | 1.9% |
-| 2014→2019 | 6,607 / 5,840 | 4,976 | 604 | 5.0% | 5.3% | 1.9% | 1.8% |
+| 2008→2014 | 6,354 / 6,607 | 5,328 | 820 | 8.1% | 7.9% | 3.5% | 2.0% |
+| 2014→2019 | 6,607 / 5,840 | 4,977 | 604 | 5.0% | 5.3% | 1.9% | 1.7% |
 
 Both groups exceed the shuffled benchmark in each period. Similar recurrence rates
 alone cannot establish equal match accuracy. The last column hides half the GPs on each

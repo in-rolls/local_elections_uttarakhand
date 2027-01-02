@@ -2,14 +2,13 @@
 
 No GP identifier survives between elections. All 89 block names agree across
 2008, 2014 and 2019, so a GP pair is a candidate only inside the same district
-and block. Names are folded to absorb Devanagari spelling variants and paired
-one-to-one by preclink's Hungarian assignment.
+and block. gp_match decides which names match. No second fact is available.
 
 2014 prints a serial before every name ("103-अजोलीमल्ली"); it is a list position,
 not part of the name, and is removed. Kumaon and Garhwal names distinguish
 neighbouring villages by position (मल्ला upper, बिचला middle, तल्ला lower, often
 abbreviated म0, त0), twins by खुर्द/कलां, and parts by number (नं0-2). These
-are read off the name and veto a pair whose counterpart states a different one.
+are read off the name here, and a pair that states different ones never links.
 
 Names repeated within a block in one election (one name for two GPs, or one
 name printed with two reservations) are left unlinked: nothing in the file tells
@@ -25,23 +24,24 @@ import hashlib
 import json
 import re
 import unicodedata
-from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
 
+import gp_match
 import numpy as np
 import pandas as pd
-from preclink import Pipeline
-from rapidfuzz import fuzz
 
 DATA = Path("data")
 SOURCE = DATA / "release" / "panchayat_candidates.parquet"
 OUT = DATA / "release" / "linkage"
+REVIEW = DATA / "checks" / "gp_links_to_review.csv"
 OFFICE = "प्रधान (ग्राम पंचायत)"
 PAIRS = [(2008, 2014), (2014, 2019)]
 KEY = ["district", "block", "gram_panchayat"]
-NAME_THRESHOLD = 0.80
+SCRIPT = "hindi_hindi"
 
+# 2014 prints त० and धारी-१ where the other years print त0 and धारी-1.
+DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 SERIAL = re.compile(r"^\s*\d+\s*[-.]\s*")
 QUALIFIERS = {
     "position": {
@@ -51,7 +51,7 @@ QUALIFIERS = {
     },
     "twin": {"khurd": r"खुर्द", "kalan": r"कलां|कला[ंँ]"},
 }
-NUMBER = re.compile(r"(?:नं?0\s*-?\s*|[-\s])([0-9]+)\s*\)?\s*$")
+NUMBER = re.compile(r"(?:नं?0\s*-?\s*|[-&\s])([0-9]+)\s*\)?\s*$")
 FOLDS = [
     (r"[‌‍़]", ""),  # joiners, nukta
     (r"ँ", "ं"),  # chandrabindu -> anusvara
@@ -65,10 +65,10 @@ FOLDS = [
     (r"व", "ब"),
     (r"[^ऀ-ॿ]", ""),  # spaces, digits, brackets, abbreviation zeros
 ]
-MATRAS = re.compile(r"[ा-्ंः]")
 
 
 def qualifiers(name):
+    name = name.translate(DIGITS)
     found = {}
     for family, members in QUALIFIERS.items():
         hits = {m for m, p in members.items() if re.search(p, name)}
@@ -81,7 +81,7 @@ def qualifiers(name):
 
 
 def fold(name):
-    text = unicodedata.normalize("NFC", SERIAL.sub("", name or ""))
+    text = unicodedata.normalize("NFC", SERIAL.sub("", (name or "").translate(DIGITS)))
     for members in QUALIFIERS.values():
         for pattern in members.values():
             text = re.sub(pattern, " ", text)
@@ -91,30 +91,22 @@ def fold(name):
     return text
 
 
-def similarity(a, b):
-    if not a or not b:
-        return 0.0
-    skeleton = fuzz.ratio(MATRAS.sub("", a), MATRAS.sub("", b)) - 5
-    return max(fuzz.ratio(a, b), skeleton) / 100
-
-
-def conflict(qa, qb):
-    return any(k in qb and qb[k] != v for k, v in qa.items())
-
-
-@dataclass(frozen=True, slots=True)
-class PlaceName:
-    """preclink comparison on (folded name, qualifiers) pairs."""
-
-    column: str = "name_key"
-    weight: float = 1.0
-
-    def compare(self, left, right):
-        scores = [
-            0.0 if conflict(qa, qb) else similarity(a, b)
-            for (a, qa), (b, qb) in zip(left, right, strict=True)
-        ]
-        return pd.Series(scores, index=left.index)
+def read(printed):
+    """A `gp_match.Name` with Kumaon and Garhwal qualifiers read off."""
+    text = SERIAL.sub("", printed.translate(DIGITS))
+    found = qualifiers(printed)
+    number = found.pop("number", None)
+    rest = text
+    for members in QUALIFIERS.values():
+        for pattern in members.values():
+            rest = re.sub(pattern, " ", rest)
+    words = re.split(r"[\s()\-.]+", NUMBER.sub(" ", rest))
+    return gp_match.Name(
+        words=tuple(w for w in map(gp_match.letters, map(gp_match.clean, words)) if w),
+        whole=gp_match.letters(gp_match.clean(text)),
+        numbers=(number,) if number else (),
+        qualifiers=frozenset(found.items()),
+    )
 
 
 def seats(source, year):
@@ -146,40 +138,34 @@ def seats(source, year):
     # one name for two GPs in a block: neither can be linked
     g = g[~g.duplicated(["district", "block", "base", "qualifiers"], keep=False)].copy()
     g["group"] = g["district"] + "|" + g["block"]
-    g["name_key"] = [
-        (f, json.loads(q)) for f, q in zip(g["base"], g["qualifiers"], strict=True)
-    ]
     return g.reset_index(drop=True)
 
 
 def link(left, right):
-    pipeline = (
-        Pipeline()
-        .block(on="group")
-        .score(comparisons=[PlaceName()])
-        .filter(min_score=NAME_THRESHOLD)
-        .decide(method="hungarian")
-        .build()
-    )
-    found = []
-    for group in sorted(set(left["group"]) & set(right["group"])):
-        lg = left[left["group"] == group].reset_index(drop=True)
-        rg = right[right["group"] == group].reset_index(drop=True)
-        matches = pipeline.link(
-            lg[["group", "name_key"]], rg[["group", "name_key"]]
-        ).matches
-        if matches.empty:
-            continue
-        found.append(
-            pd.DataFrame(
-                {
-                    "left": lg["_row"].to_numpy()[matches["left_index"]],
-                    "right": rg["_row"].to_numpy()[matches["right_index"]],
-                    "name_score": matches["name_key_score"].to_numpy(),
-                }
-            )
+    """Linked rows, rows to review, and the share of wrong links with half hidden."""
+    sides = [
+        {
+            str(i): name
+            for i, n in g["gram_panchayat"].items()
+            if (name := read(n)).words
+        }
+        for g in (left, right)
+    ]
+    pairs = gp_match.candidates(
+        *(
+            {k: {group} for k, group in zip(g.index.map(str), g["group"], strict=True)}
+            for g in (left, right)
         )
-    return pd.concat(found, ignore_index=True)
+    )
+    pairs = [(a, b) for a, b in pairs if a in sides[0] and b in sides[1]]
+    found, review = gp_match.link(pairs, *sides, SCRIPT)
+    scored = gp_match.score_pairs(pairs, *sides, SCRIPT)
+    as_rows = {"left": "int64", "right": "int64"}
+    return (
+        found.to_pandas().astype(as_rows),
+        review.to_pandas().astype(as_rows),
+        gp_match.hold_out(scored),
+    )
 
 
 def shared_candidate(a, b):
@@ -192,8 +178,7 @@ def sha(path):
 
 def build_pair(source, a, b):
     ga, gb = seats(source, a), seats(source, b)
-    ga["_row"], gb["_row"] = ga.index, gb.index
-    found = link(ga, gb)
+    found, review, half_hidden = link(ga, gb)
     left = ga.loc[found["left"], [*KEY, "base", "candidate_names"]].reset_index(
         drop=True
     )
@@ -208,20 +193,21 @@ def build_pair(source, a, b):
     random_shared = shared_candidate(left["candidate_names"], shuffled)
     table = pd.concat(
         [
-            left[[*KEY, "base"]].add_suffix(f"_{a}"),
-            right[[*KEY, "base"]].add_suffix(f"_{b}"),
-            found[["name_score"]],
+            left[KEY].add_suffix(f"_{a}"),
+            right[KEY].add_suffix(f"_{b}"),
+            found[["name_log_odds", "name_share", "link_basis"]].round(3),
         ],
         axis=1,
-    ).rename(columns={f"base_{a}": f"name_folded_{a}", f"base_{b}": f"name_folded_{b}"})
+    )
     table["shared_candidate_name"] = shared_candidate(
         left["candidate_names"], right["candidate_names"]
     )
+    table["identical"] = (left["base"] == right["base"]).to_numpy()
     table = table.sort_values([f"district_{a}", f"block_{a}", f"gram_panchayat_{a}"])
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"gp_{a}_{b}.parquet"
+    identical = table.pop("identical").to_numpy()
     table.to_parquet(path, index=False)
-    identical = (table[f"name_folded_{a}"] == table[f"name_folded_{b}"]).to_numpy()
     shared = table["shared_candidate_name"].to_numpy()
     exact = identical.mean()
     checks = {
@@ -236,15 +222,32 @@ def build_pair(source, a, b):
         ),
         "shared_candidate_name_fuzzy_names": round(float(shared[~identical].mean()), 4),
         "fuzzy_links": int((~identical).sum()),
+        "to_review": len(review),
+        "half_hidden": half_hidden,
     }
+    to_review = pd.DataFrame(
+        {
+            "elections": f"{a}_{b}",
+            **{k: ga.loc[review["left"], k].to_numpy() for k in KEY[:2]},
+            "gram_panchayat_earlier": ga.loc[
+                review["left"], "gram_panchayat"
+            ].to_numpy(),
+            "gram_panchayat_later": gb.loc[
+                review["right"], "gram_panchayat"
+            ].to_numpy(),
+            "name_share": review["name_share"].round(3).to_numpy(),
+            "review_reason": review["review_reason"].to_numpy(),
+        }
+    )
     return {
         "validation": checks,
         "file": {"path": path.name, "rows": len(table), "sha256": sha(path)},
-    }
+    }, to_review.sort_values(list(to_review.columns[:5]))
 
 
 def build():
     source = pd.read_parquet(SOURCE)
+    built = {f"{a}_{b}": build_pair(source, a, b) for a, b in PAIRS}
     manifest = {
         "purpose": (
             "Research crosswalks between pradhan seats of consecutive elections. "
@@ -253,13 +256,15 @@ def build():
         ),
         "matcher": {
             "preclink": version("preclink"),
-            "rapidfuzz": version("rapidfuzz"),
-            "name_threshold": NAME_THRESHOLD,
+            "gp_match": version("gp-match"),
+            "name_share": gp_match.NAME_SHARE,
         },
         "inputs": {str(SOURCE): sha(SOURCE)},
         "code_sha256": sha(__file__),
-        "pairs": {f"{a}_{b}": build_pair(source, a, b) for a, b in PAIRS},
+        "pairs": {label: entry for label, (entry, _) in built.items()},
     }
+    REVIEW.parent.mkdir(parents=True, exist_ok=True)
+    pd.concat([rows for _, rows in built.values()]).to_csv(REVIEW, index=False)
     (OUT / "MANIFEST.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     )

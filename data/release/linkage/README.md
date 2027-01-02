@@ -6,20 +6,21 @@
 | `gp_2014_2019.parquet` | A 2014 pradhan seat paired with its 2019 seat |
 
 Each side carries its source key (`district`, `block`, `gram_panchayat`, as
-printed and trimmed), suffixed with its year, with the folded name used for
-matching. `name_score` is the match score, and `shared_candidate_name` says
+printed and trimmed), suffixed with its year. `name_share` is the match score as a
+share of the best the shorter name could reach, and `shared_candidate_name` says
 whether any folded candidate name appears in both elections. A link states
 that two GP names agree inside one block. It is not an official identifier or proof of
 unchanged boundaries.
 
 All 89 block names agree across 2008, 2014 and 2019, so pairs are formed only
-inside the same district and block. Names are folded to absorb Devanagari
-spelling variants: nukta, chandrabindu, a nasal before a consonant written as
-anusvara, long and short vowels, श/ष/स, ण/न, व/ब. 2014's list serials
-("103-अजोलीमल्ली") are removed. Place qualifiers veto a pair whose counterpart
-states a different one: position (मल्ला/म0 upper, बिचला middle, तल्ला/त0
-lower), twin villages (खुर्द, कलां) and part numbers (नं0-2). preclink makes the
-optimal one-to-one assignment among pairs scoring at least 0.80.
+inside the same district and block.
+[gp_match](https://github.com/in-rolls/gp_match) decides which names match: each GP
+must be the other's best candidate by a clear margin, and `name_share` must be at
+least 0.5. 2014's list serials ("103-अजोलीमल्ली") are removed. Names that state
+different positions (मल्ला/म0/म० upper, बिचला middle, तल्ला/त0/त० lower), twin villages
+(खुर्द, कलां) or part numbers (नं0-2) never link. If only one name states such a word,
+the pair is left for review, because no second fact can settle it. Pairs left for
+review are in `data/checks/gp_links_to_review.csv`.
 
 A name printed twice in one block, or printed once with two reservations, is
 two GPs that the file cannot tell apart. Neither is linked.
@@ -32,20 +33,20 @@ benchmark shuffles the later candidate lists once within each block. A list
 can stay in its original position. Identical and fuzzy refer to whether the
 folded GP names agree.
 
-| Pair | GPs (earlier / later) | Linked | Fuzzy links | Shared candidate, identical names | Shared candidate, fuzzy names | Shared candidate, random pairs |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2008→2014 | 6,354 / 6,607 | 5,403 | 892 | 8.2% | 7.6% | 3.1% |
-| 2014→2019 | 6,607 / 5,840 | 5,042 | 684 | 5.0% | 5.3% | 1.8% |
+| Pair | GPs (earlier / later) | Linked | Fuzzy links | Shared candidate, identical names | Shared candidate, fuzzy names | Shared candidate, random pairs | Wrong, half hidden |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2008→2014 | 6,354 / 6,607 | 5,328 | 820 | 8.1% | 7.9% | 3.5% | 2.0% |
+| 2014→2019 | 6,607 / 5,840 | 4,977 | 604 | 5.0% | 5.3% | 1.9% | 1.7% |
 
-In 2008→2014, candidate names recur on 372 of 4,511 identical-name links
-and 68 of 892 fuzzy links. In 2014→2019, the counts are 218 of 4,358 and
-36 of 684. Both groups exceed the shuffled benchmark in each period.
-Similar recurrence rates alone cannot establish equal match accuracy.
+Both groups exceed the shuffled benchmark in each period. Similar recurrence rates
+alone cannot establish equal match accuracy. The last column hides half the GPs on each
+side, so many have no true partner left, and counts links the full lists don't make. It
+compares matchers and is not the error rate of these files.
 
 For comparison, among the same eligible seats in 2008 and 2014, 3,528 pairs
 agree on district, block and the printed GP name after removing the list
 serial and trimming outer whitespace, before folding or assignment.
-`MANIFEST.json` records input and output hashes, the threshold and the
+`MANIFEST.json` records input and output hashes, the cutoff and the
 recurrence checks.
 
 ```sh

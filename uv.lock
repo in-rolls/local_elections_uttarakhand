@@ -495,8 +495,8 @@ wheels = [
 
 [[package]]
 name = "gp-match"
-version = "0.2.0"
-source = { git = "https://github.com/in-rolls/gp_match?tag=v0.2.0#b87633dce8a9aee493de361e74344b791a4f5b5d" }
+version = "0.3.0"
+source = { git = "https://github.com/in-rolls/gp_match?tag=v0.3.0#3bdd56ff1b42a939d794631be95a02ed848972cb" }
 dependencies = [
     { name = "pandas" },
     { name = "polars" },
@@ -845,7 +845,7 @@ infer = [
 
 [package.metadata]
 requires-dist = [
-    { name = "gp-match", git = "https://github.com/in-rolls/gp_match?tag=v0.2.0" },
+    { name = "gp-match", git = "https://github.com/in-rolls/gp_match?tag=v0.3.0" },
     { name = "pandas", specifier = ">=3.0.6" },
     { name = "preclink", git = "https://github.com/finite-sample/preclink?rev=5a73d328d7db5b67d509a734c9a6386e10eef621" },
     { name = "pyarrow", specifier = ">=21" },

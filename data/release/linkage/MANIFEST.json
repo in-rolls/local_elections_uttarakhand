@@ -2,58 +2,59 @@
   "purpose": "Research crosswalks between pradhan seats of consecutive elections. A link states that GP names agree inside the same block, not that boundaries are unchanged.",
   "matcher": {
     "preclink": "1.2.1",
-    "gp_match": "0.2.0",
-    "name_share": 0.5
+    "gp_match": "0.3.0",
+    "name_share": 0.65
   },
   "inputs": {
-    "data/release/panchayat_candidates.parquet": "f7fca5f6d6c977f62fe9cfaef20fb9a6d195ad43cd43cbbe54f6dddfc9c0b264"
+    "data/release/panchayat_candidates.parquet": "f7fca5f6d6c977f62fe9cfaef20fb9a6d195ad43cd43cbbe54f6dddfc9c0b264",
+    "data/manual/gp_exceptions.csv": "cc59eb94d84d26fef8e7e6fed2802f81742e4d569766f0c60e37fdf7d35e743b"
   },
-  "code_sha256": "e9c958ba215ec94ee5d1d54a2a2671334f4325e0ba7081b294e2b5994109c1bc",
+  "code_sha256": "c2a420d163c3494053167faf14db77cd3cc065f7edeb4b61ef976ff935aed21c",
   "pairs": {
     "2008_2014": {
       "validation": {
         "gps_2008": 6354,
         "gps_2014": 6607,
-        "linked": 5328,
-        "folded_names_identical_share": 0.8461,
-        "shared_candidate_name_linked": 0.0811,
-        "shared_candidate_name_random_in_block": 0.0347,
+        "linked": 5319,
+        "folded_names_identical_share": 0.8475,
+        "shared_candidate_name_linked": 0.081,
+        "shared_candidate_name_random_in_block": 0.034,
         "shared_candidate_name_identical_names": 0.0814,
-        "shared_candidate_name_fuzzy_names": 0.0793,
-        "fuzzy_links": 820,
-        "to_review": 216,
+        "shared_candidate_name_fuzzy_names": 0.0789,
+        "fuzzy_links": 811,
+        "to_review": 219,
         "half_hidden": {
-          "links": 4044,
-          "wrong": 79
+          "links": 4002,
+          "wrong": 32
         }
       },
       "file": {
         "path": "gp_2008_2014.parquet",
-        "rows": 5328,
-        "sha256": "0e95b977f7e6cbc39c4887b7a73417269f1d770693f00760510fe113d820502f"
+        "rows": 5319,
+        "sha256": "357287b0f91626e4fb128809c17f36ff686dbc1d95e95314ce8ac1b6c8d1430a"
       }
     },
     "2014_2019": {
       "validation": {
         "gps_2014": 6607,
         "gps_2019": 5840,
-        "linked": 4977,
-        "folded_names_identical_share": 0.8786,
-        "shared_candidate_name_linked": 0.0504,
-        "shared_candidate_name_random_in_block": 0.0193,
+        "linked": 4975,
+        "folded_names_identical_share": 0.879,
+        "shared_candidate_name_linked": 0.0505,
+        "shared_candidate_name_random_in_block": 0.0189,
         "shared_candidate_name_identical_names": 0.0501,
-        "shared_candidate_name_fuzzy_names": 0.053,
-        "fuzzy_links": 604,
-        "to_review": 136,
+        "shared_candidate_name_fuzzy_names": 0.0532,
+        "fuzzy_links": 602,
+        "to_review": 134,
         "half_hidden": {
-          "links": 3763,
-          "wrong": 65
+          "links": 3689,
+          "wrong": 31
         }
       },
       "file": {
         "path": "gp_2014_2019.parquet",
-        "rows": 4977,
-        "sha256": "08ef30a4ee3c454d025ab215b03193af13f0ddd62984ef67343d358b71017fe7"
+        "rows": 4975,
+        "sha256": "0a0c21a5f6f8937e1328c95f8a42e489d30e51ccb85cacd69a3e8cb7cc77ce89"
       }
     }
   }

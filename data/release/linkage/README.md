@@ -8,8 +8,8 @@
 Each side carries its source key (`district`, `block`, `gram_panchayat`, as
 printed and trimmed), suffixed with its year, with the folded name used for
 matching. `name_score` is the match score, and `shared_candidate_name` says
-whether any candidate name appears in both elections. A link states that two GP
-names agree inside one block. It is not an official identifier or proof of
+whether any folded candidate name appears in both elections. A link states
+that two GP names agree inside one block. It is not an official identifier or proof of
 unchanged boundaries.
 
 All 89 block names agree across 2008, 2014 and 2019, so pairs are formed only
@@ -28,17 +28,25 @@ two GPs that the file cannot tell apart. Neither is linked.
 
 The check shares nothing with the GP name: whether any candidate name recurs
 across the two elections. Common names (सुनीता देवी) recur by chance, so the
-benchmark is random pairs inside the same block.
+benchmark shuffles the later candidate lists once within each block. A list
+can stay in its original position. Identical and fuzzy refer to whether the
+folded GP names agree.
 
 | Pair | GPs (earlier / later) | Linked | Fuzzy links | Shared candidate, identical names | Shared candidate, fuzzy names | Shared candidate, random pairs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2008→2014 | 6,354 / 6,607 | 5,403 | 892 | 8.3% | 7.6% | 3.1% |
+| 2008→2014 | 6,354 / 6,607 | 5,403 | 892 | 8.2% | 7.6% | 3.1% |
 | 2014→2019 | 6,607 / 5,840 | 5,042 | 684 | 5.0% | 5.3% | 1.8% |
 
-Fuzzy links share a candidate as often as exact-name links do, which is what
-correct fuzzy links would show. Exact matching alone links 3,691 GPs in
-2008→2014. `MANIFEST.json` records input and output hashes, the threshold and
-these checks.
+In 2008→2014, candidate names recur on 372 of 4,511 identical-name links
+and 68 of 892 fuzzy links. In 2014→2019, the counts are 218 of 4,358 and
+36 of 684. Both groups exceed the shuffled benchmark in each period.
+Similar recurrence rates alone cannot establish equal match accuracy.
+
+For comparison, among the same eligible seats in 2008 and 2014, 3,528 pairs
+agree on district, block and the printed GP name after removing the list
+serial and trimming outer whitespace, before folding or assignment.
+`MANIFEST.json` records input and output hashes, the threshold and the
+recurrence checks.
 
 ```sh
 uv run python -m local_elections_uttarakhand.linkage.gp_links
